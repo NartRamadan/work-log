@@ -125,7 +125,7 @@
 
 ### Task 4: Docs, review, merge
 
-- [ ] Add to `C:\dev\ai-learning\GLOSSARY.md`: `ניכוי מס במקור (tax withholding)`, `תעריף לשעה (hourly rate)`.
+- [ ] Add to `C:\dev\work-log\GLOSSARY.md`: `ניכוי מס במקור (tax withholding)`, `תעריף לשעה (hourly rate)`.
 - [ ] Push branch `hourly-pay`, open a Pull request with `gh`, run `/code-review`, fix confirmed findings, run `npm test`.
 - [ ] Run `/security-review` (CLAUDE.md rule).
 - [ ] Ask the user to approve the merge. Do not merge without approval.
