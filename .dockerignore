@@ -1,0 +1,9 @@
+# Keep the build context small: only index.html is copied (see Dockerfile).
+node_modules
+.git
+tests
+docs
+test-results
+playwright-report
+backup
+*.md
