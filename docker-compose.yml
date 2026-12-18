@@ -1,0 +1,22 @@
+services:
+  web:
+    build: .
+    restart: unless-stopped
+    ports:
+      # Only this machine reaches it directly. From outside, use the proxy.
+      - "127.0.0.1:8081:80"
+    networks:
+      web:
+        aliases:
+          - worklog   # the proxy finds this app by this name
+    healthcheck:
+      # busybox wget is in the alpine image; curl is not.
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/index.html"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+networks:
+  # Created once: docker network create web
+  web:
+    external: true
