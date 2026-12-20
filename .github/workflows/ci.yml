@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+
+      # Only the test tools (@playwright/test). The app itself is a static page.
+      - name: Install test tools
+        run: npm ci
+
+      # docker-compose.yml joins the shared network "web" (external), so it must exist.
+      - name: Create the shared network
+        run: docker network create web
+
+      # Build the image and start it with the real compose file.
+      # --wait: wait until the healthcheck in docker-compose.yml says "healthy".
+      - name: Build and start
+        run: docker compose up -d --build --wait
+
+      # The tests run against the container, not against a local web server.
+      # playwright.config.js uses channel 'chrome': Google Chrome is on the GitHub runner.
+      - name: Playwright tests against the container
+        run: npx playwright test
+        env:
+          BASE_URL: http://127.0.0.1:8081/
+
+      - name: Upload the test report on failure
+        if: failure()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop
+        if: always()
+        run: docker compose down
